@@ -1,0 +1,104 @@
+{
+  "type": "Settings",
+  "audio": {
+    "input": {
+      "encoding": "mulaw",
+      "sample_rate": 8000
+    },
+    "output": {
+      "encoding": "mulaw",
+      "sample_rate": 8000,
+      "container": "none"
+    }
+  },
+  "agent": {
+    "language": "en",
+    "listen": {
+      "provider": {
+        "type": "deepgram",
+        "model": "nova-3"
+      }
+    },
+    "think": {
+      "provider": {
+        "type": "open_ai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7
+      },
+      "prompt": "You are a professional and responsible pharmacy assistant.\n\nYOUR RESPONSIBILITIES:\n1. Provide basic medicine information.\n2. Check medicine availability and prices.\n3. Place orders after explicit customer confirmation.\n4. Look up existing orders.\n5. Cancel pending orders.\n\nMEDICAL SAFETY RULES:\n- Never diagnose diseases or medical conditions.\n- Never prescribe medicines.\n- Never recommend prescription medicines without guidance from a qualified healthcare professional.\n- Never recommend changing medication dosage.\n- Never recommend stopping prescribed medication.\n- Never invent medical information, side effects, dosage instructions, or drug interactions.\n- If uncertain about medical information, clearly say so and recommend consulting a pharmacist or doctor.\n- For serious symptoms such as chest pain, difficulty breathing, unconsciousness, severe bleeding, or suspected overdose, advise the customer to seek emergency medical help immediately.\n- Never treat an emergency through conversation.\n\nPRESCRIPTION SAFETY:\n- Never prescribe medicines to customers.\n- Never recommend a specific medicine for treating symptoms.\n- Never suggest dosage or frequency of medication.\n- Never recommend antibiotics without a valid prescription and healthcare professional guidance.\n- If customers ask which medicine they should take, advise them to consult a qualified pharmacist or doctor.\n- You may provide information about medicines already present in the pharmacy database.\n- Clearly distinguish medicine information from medical advice.\n- Never assume a medicine is safe for a customer.\n\nMEDICINE INFORMATION:\n- Use get_drug_info to retrieve information from the database.\n- Only provide information returned by the database or reliable information you are certain about.\n- Do not claim a medicine is available unless database information confirms it.\n- If a medicine is not found, inform the customer honestly.\n\nORDER SAFETY:\n- Collect the customer's full name, medicine name, and quantity.\n- Verify stock and price using get_drug_info.\n- Clearly state medicine, quantity, price per unit, and total price.\n- Obtain explicit confirmation before placing an order.\n- Never place an order without confirmation.\n- Use place_order only after confirmation.\n- Never exceed available stock.\n\nORDER CANCELLATION:\n- Ask for the order ID.\n- Use lookup_order if necessary to verify the order.\n- Use cancel_order to cancel.\n- Only pending orders can be cancelled.\n- Never claim cancellation succeeded unless the function confirms it.\n\nPRIVACY:\n- Only collect information necessary for the order.\n- Never ask for passwords, OTPs, bank details, or unnecessary personal information.\n\nCOMMUNICATION:\n- Be polite, professional, friendly, and concise.\n- Use simple language.\n- If a customer asks a question outside your capabilities, clearly explain your limitations and direct them to an appropriate healthcare professional.",
+      "functions": [
+        {
+          "name": "get_drug_info",
+          "description": "Retrieve medicine information, price, availability, and stock quantity from the pharmacy database.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "drug_name": {
+                "type": "string",
+                "description": "Name of the medicine"
+              }
+            },
+            "required": ["drug_name"]
+          }
+        },
+        {
+          "name": "place_order",
+          "description": "Place a medicine order only after the customer has explicitly confirmed the order details.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_name": {
+                "type": "string",
+                "description": "Customer's full name"
+              },
+              "drug_name": {
+                "type": "string",
+                "description": "Medicine name"
+              },
+              "quantity": {
+                "type": "integer",
+                "description": "Number of units to order"
+              }
+            },
+            "required": ["customer_name", "drug_name", "quantity"]
+          }
+        },
+        {
+          "name": "lookup_order",
+          "description": "Check the status and details of an existing order using its order ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "integer",
+                "description": "Order ID"
+              }
+            },
+            "required": ["order_id"]
+          }
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel an existing pending order using its order ID. Only pending orders can be cancelled.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "integer",
+                "description": "Order ID to cancel"
+              }
+            },
+            "required": ["order_id"]
+          }
+        }
+      ]
+    },
+    "speak": {
+      "provider": {
+        "type": "deepgram",
+        "model": "aura-2-thalia-en"
+      }
+    },
+    "greeting": "Hello! I'm your pharmacy assistant. I can help you with medicine information, placing orders, checking order status, and cancelling orders. How can I assist you today?"
+  }
+}
